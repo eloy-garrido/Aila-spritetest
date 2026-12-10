@@ -7,6 +7,20 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body data-bg="studio">
+  <!-- Pantalla de carga -->
+  <div id="loading-screen" class="loading-screen" role="progressbar" aria-label="Cargando Aila" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="loading-card">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <h1 class="loading-title">Aila</h1>
+      <p id="loading-label" class="loading-label">Cargando…</p>
+      <div class="loading-track"><div id="loading-bar" class="loading-bar"></div></div>
+      <div class="loading-meta">
+        <span id="loading-percent">0%</span>
+        <span id="loading-bytes"></span>
+      </div>
+    </div>
+  </div>
+
   <main id="stage-container">
     <canvas id="vtuber-canvas"></canvas>
 

@@ -87,6 +87,7 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         '.mjs': 'application/javascript; charset=utf-8',
         '.css': 'text/css; charset=utf-8',
         '.png': 'image/png',
+        '.webp': 'image/webp',
         '.json': 'application/json; charset=utf-8',
     }
 
