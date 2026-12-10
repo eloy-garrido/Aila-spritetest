@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aila 2.5D — Asistente Virtual Interactiva</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-bg="studio">
+  <main id="stage-container">
+    <canvas id="vtuber-canvas"></canvas>
+
+    <!-- Globo de diálogo de asistente virtual -->
+    <div id="speech-bubble" class="speech-bubble hidden" role="status" aria-live="polite">
+      <p id="speech-text"></p>
+      <span class="speech-tail"></span>
+    </div>
+
+    <!-- Barra flotante inferior rápida -->
+    <div id="quick-bar" class="quick-bar">
+      <button id="btn-speak" class="pill-btn primary" title="Simular habla con patrón de sílabas">
+        <span class="dot"></span> Hablar / Probar Voz
+      </button>
+      <button id="btn-mic" class="pill-btn" title="Activar lip-sync con micrófono en tiempo real">
+        🎙️ Micrófono: OFF
+      </button>
+      <button id="btn-outfit" class="pill-btn" title="Cambiar de outfit (Tecla O)">
+        👗 Outfit: Chaqueta
+      </button>
+      <button id="btn-toggle-panel" class="pill-btn" title="Mostrar u ocultar panel de calibración (Tecla H)">
+        ⚙️ Calibrar (H)
+      </button>
+    </div>
+  </main>
+
+  <!-- Panel de Rigging / Debug (Colapsable con tecla H) -->
+  <aside id="debug-panel" class="debug-panel" aria-label="Panel de Calibración">
+    <header class="panel-header">
+      <div>
+        <h1>Aila Rig 2.5D</h1>
+        <span id="fps-counter" class="badge">60 FPS</span>
+      </div>
+      <button id="btn-close-panel" class="icon-btn" title="Ocultar panel (H)">✕</button>
+    </header>
+
+    <div class="panel-scroll">
+      <!-- Estados / Emociones -->
+      <section class="panel-section">
+        <h2>Estado / Emoción</h2>
+        <div class="emotion-grid" id="emotion-buttons">
+          <button class="chip active" data-emotion="neutral">Neutral</button>
+          <button class="chip" data-emotion="happy">Feliz</button>
+          <button class="chip" data-emotion="embarrassed">Avergonzada 1</button>
+          <button class="chip" data-emotion="embarrassed2">Avergonzada 2</button>
+          <button class="chip" data-emotion="embarrassed3">Avergonzada 3</button>
+          <button class="chip" data-emotion="angry">Enfadada</button>
+          <button class="chip" data-emotion="thinking">Pensando</button>
+          <button class="chip" data-emotion="surprised">Sorprendida</button>
+          <button class="chip" data-emotion="speaking">Hablando</button>
+        </div>
+      </section>
+
+      <!-- Vestuario -->
+      <section class="panel-section">
+        <h2>Outfit (Tecla O)</h2>
+        <div class="emotion-grid" id="outfit-buttons"></div>
+      </section>
+
+      <!-- Gestos Rápidos (Emotes / LLM-Ready) -->
+      <section class="panel-section">
+        <h2>Gestos Rápidos (Teclas 1–3)</h2>
+        <div class="emotion-grid" id="gesture-buttons">
+          <button class="chip" data-gesture="nod">👍 Asentir (1)</button>
+          <button class="chip" data-gesture="shake">👎 Negar (2)</button>
+          <button class="chip" data-gesture="wink">😉 Guiño (3)</button>
+        </div>
+        <p class="hint">Tip: Haz clic o mantén el clic en su cabeza para acariciarla; clic en su flor / mejillas. Si haces clic en su cuerpo se avergüenza (mantén el clic para subir de nivel).</p>
+      </section>
+
+      <!-- Parámetros de Física y Animación -->
+      <section class="panel-section">
+        <h2>Física y Animación</h2>
+
+        <label class="slider-row">
+          <span>Respiración</span>
+          <output id="val-breathing">1.00</output>
+          <input type="range" id="ctrl-breathing" min="0" max="2.5" step="0.05" value="1.0" />
+        </label>
+
+        <label class="slider-row">
+          <span>Viento / Cabello</span>
+          <output id="val-wind">1.00</output>
+          <input type="range" id="ctrl-wind" min="0" max="2.5" step="0.05" value="1.0" />
+        </label>
+
+        <label class="slider-row">
+          <span>Física Cuerpo / Busto</span>
+          <output id="val-body">1.00</output>
+          <input type="range" id="ctrl-body" min="0" max="2.0" step="0.05" value="1.0" />
+        </label>
+
+        <label class="slider-row">
+          <span>Sensibilidad Mouse</span>
+          <output id="val-tracking">1.00</output>
+          <input type="range" id="ctrl-tracking" min="0" max="2.0" step="0.05" value="1.0" />
+        </label>
+
+        <label class="slider-row">
+          <span>Velocidad Parpadeo</span>
+          <output id="val-blink">1.00</output>
+          <input type="range" id="ctrl-blink" min="0.4" max="2.0" step="0.05" value="1.0" />
+        </label>
+
+        <label class="slider-row">
+          <span>Sensibilidad Lip-Sync</span>
+          <output id="val-lipsync">1.20</output>
+          <input type="range" id="ctrl-lipsync" min="0.5" max="3.0" step="0.05" value="1.2" />
+        </label>
+      </section>
+
+      <!-- Fondo / Overlay -->
+      <section class="panel-section">
+        <h2>Escenario / Fondo</h2>
+        <div class="emotion-grid" id="bg-buttons">
+          <button class="chip active" data-bg="studio">Estudio</button>
+          <button class="chip" data-bg="transparent">Transparente</button>
+          <button class="chip" data-bg="chroma">Chroma Verde</button>
+          <button class="chip" data-bg="cyber">Neón</button>
+        </div>
+      </section>
+
+      <!-- Puntos de Pivote y Exportación -->
+      <section class="panel-section">
+        <h2>Pivotes y Calibración</h2>
+        <div class="btn-row" style="margin-bottom:8px">
+          <button id="btn-pivot-mode" class="action-btn">🎯 Editar Pivotes: OFF</button>
+          <button id="btn-particles" class="action-btn active">✨ Partículas: ON</button>
+        </div>
+        <div class="btn-row">
+          <button id="btn-export-json" class="action-btn">📋 Exportar JSON</button>
+          <button id="btn-reset-config" class="action-btn">↺ Reset</button>
+        </div>
+        <p class="hint" id="pivot-hint">Los ajustes y pivotes se guardan automáticamente en este navegador.</p>
+      </section>
+
+      <!-- Estado de Capas / Fallbacks -->
+      <section class="panel-section">
+        <h2>Capas Cargadas</h2>
+        <ul id="asset-status-list" class="asset-list"></ul>
+      </section>
+    </div>
+  </aside>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
